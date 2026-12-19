@@ -1114,6 +1114,15 @@
         </div>
     </div>
 
+    <!-- OVERLAY MEMUAT -->
+    <div id="busy-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-[80] hidden" role="status" aria-live="polite">
+        <div class="bg-white rounded-2xl shadow-2xl px-8 py-6 flex flex-col items-center gap-3 min-w-[220px]">
+            <div class="w-12 h-12 rounded-full border-4 border-emerald-100 border-t-emerald-700 animate-spin"></div>
+            <p id="busy-text" class="font-bold text-slate-700 text-sm">Memuat...</p>
+            <p class="text-[11px] text-slate-400 text-center">Mohon tunggu, menghubungi server...</p>
+        </div>
+    </div>
+
     <div id="toast-container" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full"></div>
 
     <!-- ===== PENGATURAN: isi URL Web App Apps Script (berakhiran /exec) di antara tanda kutip ===== -->
@@ -1352,6 +1361,10 @@ function openLoginModal(role) {
 }
 function closeLoginModal() { $("login-modal").classList.add("hidden"); }
 
+let busyCount = 0;
+function showBusy(text) { busyCount++; $("busy-text").innerText = text || "Memuat..."; $("busy-overlay").classList.remove("hidden"); }
+function hideBusy() { busyCount = Math.max(0, busyCount - 1); if (busyCount === 0) $("busy-overlay").classList.add("hidden"); }
+
 async function enterAdminSession(res) {
     state.adminToken = res.token; state.role = "admin";
     closeLoginModal();
@@ -1367,10 +1380,12 @@ async function executeLogin() {
     const btn = $("login-submit-btn");
     const label = btn.innerText;
     btn.disabled = true; btn.innerText = "Memverifikasi...";
+    let busy = false;
     try {
         if (state.targetLogin === "admin") {
             const pwd = $("login-input-pwd").value;
             if (!pwd) { showToast("Sandi Kosong", "Masukkan sandi administrator.", "warning"); return; }
+            showBusy("Masuk..."); busy = true;
             const res = await rpc("verifyAdminLoginGS", pwd);
             if (!res.success) { showToast(res.code === "LOCKED" ? "Terkunci" : "Login Gagal", res.error || "Sandi salah.", "error"); playTone("error"); return; }
             $("login-input-pwd").value = "";
@@ -1386,6 +1401,7 @@ async function executeLogin() {
             const id = $("login-input-id").value.trim();
             const pin = $("login-input-userpin").value.trim();
             if (!id || !pin) { showToast("Data Belum Lengkap", "Masukkan ID dan PIN Anda.", "warning"); return; }
+            showBusy("Masuk..."); busy = true;
             const res = await rpc("userLoginGS", id, pin);
             if (!res.success) { showToast(res.code === "LOCKED" ? "Terkunci" : "Login Gagal", res.error || "ID atau PIN salah.", "error"); playTone("error"); return; }
             $("login-input-userpin").value = "";
@@ -1399,6 +1415,7 @@ async function executeLogin() {
     } catch (e) {
         showToast("Gagal", e.message, "error");
     } finally {
+        if (busy) hideBusy();
         btn.disabled = false; btn.innerText = label;
     }
 }
@@ -1412,7 +1429,7 @@ function openForceChangeModal() {
 async function submitForceChange() {
     const a = $("fc-new").value, b = $("fc-new2").value;
     if (a !== b) { showToast("Tidak Cocok", "Kedua sandi baru harus sama.", "warning"); return; }
-    const btn = $("fc-btn"); btn.disabled = true;
+    const btn = $("fc-btn"); btn.disabled = true; showBusy("Menyimpan sandi...");
     try {
         const res = await rpc("changeAdminPasswordGS", state.adminToken, forceChangeCtx.oldPwd, a);
         if (!res.success) { showToast("Gagal", res.error, "error"); return; }
@@ -1421,7 +1438,7 @@ async function submitForceChange() {
         showToast("Sandi Diganti", "Sandi baru aktif. Simpan di tempat aman.", "success");
         await enterAdminSession(ctxRes);
     } catch (e) { showToast("Gagal", e.message, "error"); }
-    finally { btn.disabled = false; }
+    finally { hideBusy(); btn.disabled = false; }
 }
 function cancelForceChange() {
     $("force-change-modal").classList.add("hidden");
@@ -1439,7 +1456,7 @@ function closeTerminalModal() { $("terminal-modal").classList.add("hidden"); }
 async function submitTerminalPin() {
     const pin = $("term-pin-input").value.trim();
     if (!pin) { showToast("PIN Kosong", "Masukkan PIN terminal.", "warning"); return; }
-    const btn = $("term-pin-btn"); btn.disabled = true;
+    const btn = $("term-pin-btn"); btn.disabled = true; showBusy("Memverifikasi PIN...");
     try {
         const res = await rpc("terminalLoginGS", pin);
         if (!res.success) { showToast(res.code === "LOCKED" ? "Terkunci" : "PIN Salah", res.error, "error"); playTone("error"); return; }
@@ -1448,7 +1465,7 @@ async function submitTerminalPin() {
         closeTerminalModal();
         enterAsScanner();
     } catch (e) { showToast("Gagal", e.message, "error"); }
-    finally { btn.disabled = false; }
+    finally { hideBusy(); btn.disabled = false; }
 }
 
 // ---------- Tampilkan PIN sekali ----------
@@ -1521,11 +1538,13 @@ function enterAsScanner() {
     showScreen("screen-scan");
 }
 async function openScannerFromAdmin() {
+    showBusy("Membuka pemindai...");
     try {
         const res = await adminRpc("issueTerminalTokenGS");
         if (!res.success) { showToast("Gagal", res.error, "error"); return; }
         state.termToken = res.token; state.scanFromAdmin = true; showScreen("screen-scan");
     } catch (e) { showToast("Gagal", e.message, "error"); }
+    finally { hideBusy(); }
 }
 function exitScanBoard() {
     if (state.role === "admin") { state.scanFromAdmin = false; state.termToken = null; showScreen("screen-dashboard"); }
@@ -2539,6 +2558,7 @@ async function restoreSessionIfAny() {
     let saved = null;
     try { saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null"); } catch (e) { saved = null; }
     if (!saved || !saved.role || saved.role === "portal") return;
+    showBusy("Memuat sesi...");
     try {
         if (saved.role === "admin" && saved.adminToken) {
             state.role = "admin"; state.adminToken = saved.adminToken;
@@ -2558,6 +2578,7 @@ async function restoreSessionIfAny() {
             enterAsScanner();
         }
     } catch (e) { sessionStorage.removeItem(SESSION_KEY); }
+    finally { hideBusy(); }
 }
 
 (async function init() {
