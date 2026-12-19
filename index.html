@@ -27,6 +27,16 @@
             #print-area { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(1.3); width: 270px; }
         }
         .mirror { transform: scaleX(-1); }
+        @keyframes pop-in { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes draw { to { stroke-dashoffset: 0; } }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+        @keyframes ring-out { 0% { box-shadow: 0 0 0 0 var(--ring); } 100% { box-shadow: 0 0 0 26px transparent; } }
+        .scan-pop { animation: pop-in .45s cubic-bezier(.2,.9,.3,1.2) both; }
+        .scan-pop.bad { animation: pop-in .35s ease-out both, shake .5s .3s ease-in-out; }
+        .draw-path { stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw .5s .25s ease-out forwards; }
+        .draw-path-2 { stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .35s .6s ease-out forwards; }
+        .ring-ok { --ring: rgba(52,211,153,.55); animation: ring-out 1s .3s ease-out 2; }
+        .ring-bad { --ring: rgba(251,113,133,.5); animation: ring-out 1s .3s ease-out 2; }
         @keyframes laser { 0%, 100% { top: 5%; opacity: 0.8; } 50% { top: 95%; opacity: 0.3; } }
         .laser-line { animation: laser 2.2s infinite linear; }
         @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(52,211,153,.55); } 100% { box-shadow: 0 0 0 18px rgba(52,211,153,0); } }
@@ -1151,6 +1161,36 @@
             </div>
             <button id="fc-save-btn" onclick="saveFaceSamples()" disabled class="w-full bg-emerald-800 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold py-2.5 rounded-xl text-sm transition-all shadow">Simpan Wajah</button>
             <p class="text-[10px] text-slate-400 text-center">Yang disimpan hanya data numerik wajah (bukan foto). Gunakan cahaya yang cukup dan lepas masker/kacamata gelap.</p>
+        </div>
+    </div>
+
+    <!-- NOTIFIKASI HASIL PEMINDAIAN -->
+    <div id="scan-popup" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" onclick="hideScanPopup()">
+        <div id="scan-popup-card" class="bg-white rounded-3xl shadow-2xl w-full max-w-sm px-6 pt-7 pb-6 text-center scan-pop">
+            <div id="scan-popup-ok" class="hidden">
+                <div class="relative w-32 h-32 mx-auto">
+                    <div class="ring-ok w-32 h-32 rounded-full overflow-hidden border-4 border-emerald-500 bg-emerald-50 flex items-center justify-center">
+                        <img id="scan-popup-photo" class="w-full h-full object-cover hidden" alt="Foto">
+                        <span id="scan-popup-initial" class="text-5xl font-black text-emerald-300">?</span>
+                    </div>
+                    <div class="absolute -bottom-1 -right-1 w-11 h-11 rounded-full bg-emerald-500 border-4 border-white flex items-center justify-center shadow-lg">
+                        <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path class="draw-path" d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                    </div>
+                </div>
+                <p id="scan-popup-status" class="mt-5 inline-block text-[11px] font-extrabold tracking-wider uppercase px-3 py-1 rounded-full bg-emerald-100 text-emerald-700">Berhasil</p>
+                <h3 id="scan-popup-name" class="mt-2 text-xl font-black text-slate-900 leading-tight break-words">Nama</h3>
+                <p class="mt-1 text-sm text-slate-500"><span id="scan-popup-idlabel">NISN</span> <span id="scan-popup-id" class="font-mono font-bold text-slate-700 tracking-wider">-</span></p>
+                <p id="scan-popup-detail" class="text-xs text-slate-400 mt-0.5"></p>
+                <p id="scan-popup-time" class="mt-3 text-sm font-semibold text-emerald-700"></p>
+            </div>
+            <div id="scan-popup-bad" class="hidden">
+                <div class="ring-bad w-32 h-32 mx-auto rounded-full bg-rose-500 flex items-center justify-center shadow-lg">
+                    <svg viewBox="0 0 24 24" class="w-16 h-16" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path class="draw-path" d="M6 6l12 12"/><path class="draw-path-2" d="M18 6L6 18"/></svg>
+                </div>
+                <h3 id="scan-popup-bad-title" class="mt-5 text-xl font-black text-rose-700">Tidak Berhasil</h3>
+                <p id="scan-popup-bad-desc" class="mt-1 text-sm text-slate-500 break-words"></p>
+                <p id="scan-popup-bad-who" class="mt-2 text-xs font-semibold text-slate-400"></p>
+            </div>
         </div>
     </div>
 
@@ -2320,6 +2360,7 @@ function onEnterScan() {
     if (!scanCam) startScannerCamera(true);
 }
 function onLeaveScan() {
+    hideScanPopup();
     clearInterval(boardTimer); boardTimer = null;
     stopScannerCamera();
 }
@@ -2403,12 +2444,51 @@ async function onScanFrame(det, cam) {
         const res = await termRpc("processFaceScanGS", Array.from(full.descriptor));
         handleScanResult(res, "Wajah");
     } catch (e) {
+        showScanErrorPopup("Gagal Terhubung", e.message);
         showFeedback("error", "Gagal Terhubung", e.message);
         playTone("error");
         scanRt.cooldownUntil = Date.now() + 4000;
     } finally {
         scanRt.busy = false; scanRt.stable = 0; scanRt.lastCenter = null;
     }
+}
+
+// ---------- Notifikasi pop-up hasil pemindaian ----------
+let scanPopupTimer = null;
+function hideScanPopup() {
+    clearTimeout(scanPopupTimer);
+    const p = $("scan-popup"); p.classList.add("hidden"); p.classList.remove("flex");
+}
+function openScanPopup(ok, ms) {
+    const card = $("scan-popup-card");
+    card.classList.remove("scan-pop", "bad"); void card.offsetWidth;   // mulai ulang animasi
+    card.classList.add("scan-pop"); if (!ok) card.classList.add("bad");
+    $("scan-popup-ok").classList.toggle("hidden", !ok);
+    $("scan-popup-bad").classList.toggle("hidden", ok);
+    const p = $("scan-popup"); p.classList.remove("hidden"); p.classList.add("flex");
+    clearTimeout(scanPopupTimer); scanPopupTimer = setTimeout(hideScanPopup, ms);
+}
+function showScanSuccessPopup(res) {
+    const m = res.member, late = res.status === "Terlambat";
+    const img = $("scan-popup-photo");
+    if (m.photo) { img.src = m.photo; img.classList.remove("hidden"); $("scan-popup-initial").style.display = "none"; }
+    else { img.removeAttribute("src"); img.classList.add("hidden"); const ini = $("scan-popup-initial"); ini.style.display = ""; ini.innerText = (m.name || "?").trim().charAt(0).toUpperCase(); }
+    $("scan-popup-name").innerText = m.name;
+    $("scan-popup-idlabel").innerText = m.role === "Siswa" ? "NISN" : "ID";
+    $("scan-popup-id").innerText = m.id;
+    $("scan-popup-detail").innerText = m.detail || "";
+    const st = $("scan-popup-status");
+    st.innerText = res.type === "Pulang" ? "Sampai Jumpa" : (late ? "Hadir - Terlambat" : "Hadir - Tepat Waktu");
+    st.className = "mt-5 inline-block text-[11px] font-extrabold tracking-wider uppercase px-3 py-1 rounded-full " + (late ? "bg-amber-100 text-amber-700" : res.type === "Pulang" ? "bg-sky-100 text-sky-700" : "bg-emerald-100 text-emerald-700");
+    $("scan-popup-time").innerText = `${res.type} pukul ${fmtTime(res.timestamp)}`;
+    openScanPopup(true, 3500);
+    fitText($("scan-popup-name"), 20, 13);
+}
+function showScanErrorPopup(title, desc, member) {
+    $("scan-popup-bad-title").innerText = title;
+    $("scan-popup-bad-desc").innerText = desc || "";
+    $("scan-popup-bad-who").innerText = member ? `${member.name} (${member.id})` : "";
+    openScanPopup(false, 3000);
 }
 
 function handleScanResult(res, method) {
@@ -2421,14 +2501,17 @@ function handleScanResult(res, method) {
         playTone(late ? "warning" : "success");
         setCamChip(`${res.member.name} - ${res.type}`, late ? "warn" : "ok");
         pushToBoard(res);
+        showScanSuccessPopup(res);
         scanRt.needFaceGone = method === "Wajah"; scanRt.goneSince = now; scanRt.cooldownUntil = now + 4000;
     } else if (res && res.code === "DUPLICATE") {
+        showScanErrorPopup("Sudah Absen", res.error, res.member);
         showFeedback("duplicate", "Sudah Tercatat", res.error, res.member);
         playTone("warning");
         setCamChip("Sudah tercatat", "warn");
         scanRt.needFaceGone = method === "Wajah"; scanRt.goneSince = now; scanRt.cooldownUntil = now + 4000;
     } else {
         const msg = (res && res.error) || "Pemindaian gagal.";
+        showScanErrorPopup(res && res.code === "HOLIDAY" ? "Hari Libur" : (res && res.code === "UNKNOWN" && method === "Wajah" ? "Wajah Tidak Dikenali" : "Tidak Berhasil"), msg);
         showFeedback("error", res && res.code === "HOLIDAY" ? "Hari Libur" : (res && res.code === "UNKNOWN" && method === "Wajah" ? "Wajah Tidak Dikenali" : "Tidak Berhasil"), msg);
         playTone("error");
         setCamChip("Tidak dikenali", "bad");
