@@ -502,9 +502,12 @@
                             </div>
                             <span id="card-badge-role" class="bg-amber-400 text-slate-900 text-[8px] font-extrabold px-2 py-0.5 rounded-full uppercase">Siswa</span>
                         </div>
-                        <div class="my-3 z-10">
-                            <h5 id="card-txt-name" class="font-bold text-sm tracking-tight truncate">Nama Anggota</h5>
-                            <p id="card-txt-detail" class="text-[10px] text-emerald-200 mt-0.5 truncate">Detail Kelas/Jabatan</p>
+                        <div class="my-3 z-10 flex items-center gap-3">
+                            <img id="card-photo" class="w-12 h-12 rounded-lg object-cover border-2 border-white/60 shrink-0 hidden" alt="Foto">
+                            <div class="min-w-0">
+                                <h5 id="card-txt-name" class="font-bold text-sm tracking-tight truncate">Nama Anggota</h5>
+                                <p id="card-txt-detail" class="text-[10px] text-emerald-200 mt-0.5 truncate">Detail Kelas/Jabatan</p>
+                            </div>
                         </div>
                         <div class="bg-white p-2 rounded-xl flex flex-col items-center justify-center shadow-md z-10">
                             <svg id="card-barcode-canvas" class="max-w-full h-10"></svg>
@@ -584,6 +587,17 @@
                         <label class="block text-xs font-bold text-slate-400 uppercase">Nomor WA Orang Tua/Wali (opsional)</label>
                         <input type="text" id="siswa-form-phone" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Contoh: 081234567890">
                         <p class="text-[11px] text-slate-400">Diisi untuk mengaktifkan notifikasi WhatsApp otomatis saat anak absen.</p>
+                    </div>
+                    <div class="md:col-span-2 flex items-center gap-4 bg-slate-50 border border-slate-100 rounded-xl p-3">
+                        <img id="siswa-photo-preview" class="w-16 h-16 rounded-full object-cover bg-slate-200 border-2 border-white shadow hidden" alt="Foto">
+                        <div id="siswa-photo-placeholder" class="w-16 h-16 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center text-2xl"><i class="fa-solid fa-user"></i></div>
+                        <div class="text-sm space-y-1">
+                            <span class="font-semibold text-slate-700"><i class="fa-solid fa-image text-emerald-600 mr-1"></i>Foto Profil <span class="text-xs font-normal text-slate-400">(opsional)</span></span>
+                            <div class="flex gap-2">
+                                <label class="cursor-pointer bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold py-1.5 px-3 rounded-lg text-xs"><i class="fa-solid fa-upload mr-1"></i>Pilih Foto<input type="file" accept="image/*" class="hidden" onchange="onPhotoPicked(event, 'siswa')"></label>
+                                <button type="button" onclick="clearPhotoPick('siswa')" class="text-xs text-rose-600 font-bold px-2">Hapus</button>
+                            </div>
+                        </div>
                     </div>
                     <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-100 rounded-xl p-3">
                         <div class="text-sm">
@@ -668,6 +682,17 @@
                     <div class="md:col-span-2 space-y-1">
                         <label class="block text-xs font-bold text-slate-400 uppercase">Mapel / Jabatan</label>
                         <input type="text" id="guru-form-detail" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Contoh: Guru Kimia">
+                    </div>
+                    <div class="md:col-span-2 flex items-center gap-4 bg-slate-50 border border-slate-100 rounded-xl p-3">
+                        <img id="guru-photo-preview" class="w-16 h-16 rounded-full object-cover bg-slate-200 border-2 border-white shadow hidden" alt="Foto">
+                        <div id="guru-photo-placeholder" class="w-16 h-16 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center text-2xl"><i class="fa-solid fa-user"></i></div>
+                        <div class="text-sm space-y-1">
+                            <span class="font-semibold text-slate-700"><i class="fa-solid fa-image text-emerald-600 mr-1"></i>Foto Profil <span class="text-xs font-normal text-slate-400">(opsional)</span></span>
+                            <div class="flex gap-2">
+                                <label class="cursor-pointer bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold py-1.5 px-3 rounded-lg text-xs"><i class="fa-solid fa-upload mr-1"></i>Pilih Foto<input type="file" accept="image/*" class="hidden" onchange="onPhotoPicked(event, 'guru')"></label>
+                                <button type="button" onclick="clearPhotoPick('guru')" class="text-xs text-rose-600 font-bold px-2">Hapus</button>
+                            </div>
+                        </div>
                     </div>
                     <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-100 rounded-xl p-3">
                         <div class="text-sm">
@@ -1066,6 +1091,17 @@
                     <label class="block text-xs font-bold text-slate-400 uppercase">Nomor WA Orang Tua/Wali (opsional)</label>
                     <input type="text" id="edit-member-phone" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Contoh: 081234567890">
                 </div>
+                <div class="flex items-center gap-4 bg-slate-50 border border-slate-100 rounded-xl p-3">
+                    <img id="edit-photo-preview" class="w-14 h-14 rounded-full object-cover bg-slate-200 border-2 border-white shadow hidden" alt="Foto">
+                    <div id="edit-photo-placeholder" class="w-14 h-14 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center text-xl"><i class="fa-solid fa-user"></i></div>
+                    <div class="text-xs space-y-1">
+                        <span class="font-semibold text-slate-700"><i class="fa-solid fa-image text-emerald-600 mr-1"></i>Foto Profil</span>
+                        <div class="flex gap-2">
+                            <label class="cursor-pointer bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold py-1.5 px-3 rounded-lg text-xs"><i class="fa-solid fa-upload mr-1"></i>Ganti<input type="file" accept="image/*" class="hidden" onchange="onPhotoPicked(event, 'edit')"></label>
+                            <button type="button" onclick="clearPhotoPick('edit')" class="text-xs text-rose-600 font-bold px-2">Hapus</button>
+                        </div>
+                    </div>
+                </div>
                 <div class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-100 rounded-xl p-3">
                     <div class="text-xs">
                         <span class="font-semibold text-slate-700"><i class="fa-solid fa-face-smile text-indigo-500 mr-1"></i>Wajah</span>
@@ -1163,6 +1199,8 @@ let localData = { members: [], attendance: [], config: { schedule: defaultSchedu
 let board = null;          // data papan pemindai (publik)
 let userData = null;       // { member, history, config }
 let pendingFaces = { Siswa: null, Guru: null };
+let photoMap = {};                       // id -> data URI (dimuat terpisah agar login/dasbor tetap cepat)
+let pendingPhoto = { siswa: undefined, guru: undefined, edit: undefined }; // undefined = tidak berubah, "" = hapus, uri = baru
 let editState = { id: null, role: null, faces: null };
 let laporanRowsCache = [];
 let boardTimer = null, adminTimer = null;
@@ -1374,6 +1412,7 @@ async function enterAdminSession(res) {
     showScreen("screen-dashboard");
     showToast("Selamat Datang", "Anda masuk sebagai Administrator.", "success");
     startAdminAutoRefresh(); resetIdleTimer();
+    loadPhotos();
 }
 
 async function executeLogin() {
@@ -1516,7 +1555,7 @@ document.addEventListener("keydown", (e) => {
 function logout(silent) {
     stopAdminAutoRefresh();
     stopScannerCamera();
-    clearTimeout(idleTimer); idleTimer = null;
+    clearTimeout(idleTimer); idleTimer = null; photoMap = {};
     if (state.adminToken) rpc("logoutGS", "adm", state.adminToken).catch(() => {});
     if (state.userToken) rpc("logoutGS", "usr", state.userToken).catch(() => {});
     state.role = "portal"; state.adminToken = null; state.userToken = null; state.termToken = null; state.user = null; state.scanFromAdmin = false;
@@ -1662,6 +1701,63 @@ function memberActions(m) {
     </div>`;
 }
 
+// ---------- Foto profil ----------
+function avatarHtml(id, name, size) {
+    const sz = size || 9;
+    const uri = photoMap[id];
+    if (uri) return `<img src="${escapeHtml(uri)}" alt="" class="w-${sz} h-${sz} rounded-full object-cover border border-slate-200 shrink-0">`;
+    const ini = (name || "?").trim().charAt(0).toUpperCase();
+    return `<span class="w-${sz} h-${sz} rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0">${escapeHtml(ini)}</span>`;
+}
+function nameCellHtml(m) {
+    return `<div class="flex items-center gap-3">${avatarHtml(m.id, m.name)}<span>${escapeHtml(m.name)}</span></div>`;
+}
+async function loadPhotos() {
+    if (state.role !== "admin") return;
+    try {
+        const res = await adminRpc("getMemberPhotosGS");
+        if (res && res.success) { photoMap = res.photos || {}; renderSiswaTable(); renderGuruTable(); renderAdminMembersTable(); }
+    } catch (e) { /* foto opsional */ }
+}
+// Perkecil ke persegi 160px (potong tengah) lalu JPEG: muat di sel Sheet dan cepat dimuat
+function resizeImageToDataUri(file, px = 160) {
+    return new Promise((resolve, reject) => {
+        if (!file || !/^image\//.test(file.type)) { reject(new Error("File harus berupa gambar.")); return; }
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+            try {
+                const s = Math.min(img.width, img.height);
+                const c = document.createElement("canvas"); c.width = c.height = px;
+                const g = c.getContext("2d");
+                g.fillStyle = "#fff"; g.fillRect(0, 0, px, px);
+                g.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, px, px);
+                let q = 0.8, out = c.toDataURL("image/jpeg", q);
+                while (out.length > 30000 && q > 0.4) { q -= 0.1; out = c.toDataURL("image/jpeg", q); }
+                resolve(out);
+            } catch (e) { reject(e); } finally { URL.revokeObjectURL(url); }
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Gambar tidak dapat dibaca.")); };
+        img.src = url;
+    });
+}
+function setPhotoPreview(p, uri) {
+    const im = $(p + "-photo-preview"), ph = $(p + "-photo-placeholder");
+    if (uri) { im.src = uri; im.classList.remove("hidden"); ph.classList.add("hidden"); }
+    else { im.removeAttribute("src"); im.classList.add("hidden"); ph.classList.remove("hidden"); }
+}
+async function onPhotoPicked(event, p) {
+    const f = event.target.files && event.target.files[0];
+    event.target.value = "";
+    if (!f) return;
+    try { const uri = await resizeImageToDataUri(f); pendingPhoto[p] = uri; setPhotoPreview(p, uri); }
+    catch (e) { showToast("Foto Gagal", e.message, "error"); }
+}
+function clearPhotoPick(p) {
+    pendingPhoto[p] = p === "edit" ? "" : undefined;
+    setPhotoPreview(p, null);
+}
+
 function renderMemberTable(role, tbodyId, emptyId, statTotalId, statFaceId, searchId) {
     const list = localData.members.filter(m => role === "Siswa" ? m.role === "Siswa" : m.role !== "Siswa");
     $(statTotalId).innerText = list.length;
@@ -1676,7 +1772,7 @@ function renderMemberTable(role, tbodyId, emptyId, statTotalId, statFaceId, sear
         tr.className = "hover:bg-slate-50/50 transition-colors";
         tr.innerHTML = `
             <td class="p-4 font-mono font-medium text-slate-500">${escapeHtml(m.id)}</td>
-            <td class="p-4 font-bold text-slate-800">${escapeHtml(m.name)}</td>
+            <td class="p-4 font-bold text-slate-800">${nameCellHtml(m)}</td>
             <td class="p-4 text-slate-500">${escapeHtml(m.detail)}</td>
             <td class="p-4">${faceBadge(m.faceCount)}</td>
             <td class="p-4">${memberActions(m)}</td>`;
@@ -1694,7 +1790,7 @@ function renderAdminMembersTable() {
         tr.className = "hover:bg-slate-50/50 transition-colors";
         tr.innerHTML = `
             <td class="p-4 font-mono font-medium text-slate-500">${escapeHtml(m.id)}</td>
-            <td class="p-4 font-bold text-slate-800">${escapeHtml(m.name)}</td>
+            <td class="p-4 font-bold text-slate-800">${nameCellHtml(m)}</td>
             <td class="p-4">${roleBadge(m.role)}</td>
             <td class="p-4 text-slate-500">${escapeHtml(m.detail)}</td>
             <td class="p-4">${faceBadge(m.faceCount)}</td>
@@ -1723,7 +1819,8 @@ async function handleFormAdd(event, role) {
         name: $(p + "-form-name").value.trim(),
         role, detail: $(p + "-form-detail").value.trim(),
         phone: role === "Siswa" ? $("siswa-form-phone").value.trim() : "",
-        faces: pendingFaces[role] || []
+        faces: pendingFaces[role] || [],
+        photo: pendingPhoto[p] || ""
     };
     if (!/^[A-Za-z0-9._-]+$/.test(member.id)) { showToast("ID Tidak Valid", "ID hanya boleh huruf, angka, titik, strip, atau garis bawah.", "warning"); return; }
     if (localData.members.some(m => m.id === member.id)) { showToast("ID Terpakai", "ID tersebut sudah dipakai anggota lain.", "error"); return; }
@@ -1734,6 +1831,8 @@ async function handleFormAdd(event, role) {
         if (!res.success) { showToast("Gagal Menyimpan", res.error, "error"); return; }
         showToast("Berhasil", `${member.name} ditambahkan${member.faces.length ? " beserta wajahnya" : " (wajah belum didaftarkan)"}.`, member.faces.length ? "success" : "warning");
         event.target.reset(); pendingFaces[role] = null; setFaceChip(role);
+        if (member.photo) photoMap[member.id] = member.photo;
+        pendingPhoto[p] = undefined; setPhotoPreview(p, null);
         if (res.pin) showPinModal("PIN Portal Anggota Baru", [{ id: member.id, name: member.name, detail: member.detail, role: member.role, pin: res.pin }]);
         await loadAdminData(false);
     } catch (e) { showToast("Gagal", e.message, "error"); }
@@ -1767,6 +1866,7 @@ function openEditMember(id) {
     $("edit-member-phone-wrapper").classList.toggle("hidden", m.role !== "Siswa");
     $("edit-member-phone").value = m.phone || "";
     refreshEditFaceChip();
+    pendingPhoto.edit = undefined; setPhotoPreview("edit", photoMap[m.id] || null);
     $("edit-member-modal").classList.remove("hidden");
 }
 function refreshEditFaceChip() {
@@ -1783,11 +1883,13 @@ async function handleFormEditMember(event) {
     event.preventDefault();
     const payload = { name: $("edit-member-name").value.trim(), detail: $("edit-member-detail").value.trim(), phone: $("edit-member-phone").value.trim() };
     if (editState.faces) payload.faces = editState.faces;
+    if (pendingPhoto.edit !== undefined) payload.photo = pendingPhoto.edit;
     const btn = event.target.querySelector("button[type=submit]");
     btn.disabled = true;
     try {
         const res = await adminRpc("updateMemberGS", editState.id, payload);
         if (!res.success) { showToast("Gagal Menyimpan", res.error, "error"); return; }
+        if (pendingPhoto.edit !== undefined) { if (pendingPhoto.edit) photoMap[editState.id] = pendingPhoto.edit; else delete photoMap[editState.id]; }
         closeEditMemberModal();
         showToast("Berhasil", "Data anggota diperbarui.", "success");
         await loadAdminData(false);
@@ -2081,6 +2183,8 @@ function renderUserCard() {
     $("card-txt-name").innerText = m.name;
     $("card-txt-detail").innerText = m.detail;
     $("card-txt-code").innerText = m.barcode;
+    const cp = $("card-photo");
+    if (m.photo) { cp.src = m.photo; cp.classList.remove("hidden"); } else { cp.removeAttribute("src"); cp.classList.add("hidden"); }
     try { JsBarcode("#card-barcode-canvas", m.barcode, { format: "CODE128", height: 40, displayValue: false, margin: 0, width: 1.6 }); } catch (e) { /* abaikan */ }
     const fb = $("user-face-badge");
     fb.innerHTML = m.hasFace ? `<i class="fa-solid fa-circle-check mr-1"></i>Wajah Anda sudah terdaftar` : `<i class="fa-solid fa-circle-exclamation mr-1"></i>Wajah belum terdaftar - temui admin sekolah`;
@@ -2566,7 +2670,7 @@ async function restoreSessionIfAny() {
             if (!ok) { state.role = "portal"; state.adminToken = null; sessionStorage.removeItem(SESSION_KEY); return; }
             setupRoleAccessUI("admin");
             showScreen(saved.lastScreen && saved.lastScreen !== "screen-scan" && $(saved.lastScreen) ? saved.lastScreen : "screen-dashboard");
-            startAdminAutoRefresh(); resetIdleTimer();
+            startAdminAutoRefresh(); resetIdleTimer(); loadPhotos();
         } else if (saved.role === "user" && saved.userToken) {
             const res = await rpc("getUserDataGS", saved.userToken);
             if (!res.success) { sessionStorage.removeItem(SESSION_KEY); return; }
