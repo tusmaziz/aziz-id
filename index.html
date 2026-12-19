@@ -509,7 +509,7 @@
                             <i id="card-photo-ph" class="fa-solid fa-user text-6xl text-emerald-200"></i>
                         </div>
                         <div class="relative z-10 text-center px-5 mt-3 w-full">
-                            <h5 id="card-txt-name" class="font-black text-[17px] leading-tight uppercase text-emerald-900 break-words">Nama Anggota</h5>
+                            <h5 id="card-txt-name" class="font-black text-[17px] leading-tight uppercase text-emerald-900 break-words whitespace-nowrap">Nama Anggota</h5>
                             <div class="h-px bg-emerald-800 w-32 mx-auto my-1.5"></div>
                             <p id="card-txt-detail" class="text-[12px] font-semibold text-slate-600 uppercase tracking-wide break-words">Kelas</p>
                             <p class="mt-2 text-[11px] font-bold text-slate-700"><span id="card-id-label">NISN</span> <span id="card-txt-code" class="font-mono tracking-wider">0000000000</span></p>
@@ -2185,12 +2185,23 @@ function renderUserHomeStats() {
     $("uh-recent-empty").classList.toggle("hidden", recent.length > 0);
     recent.forEach(x => { tbody.insertAdjacentHTML("beforeend", `<tr class="hover:bg-slate-50/50"><td class="p-4 text-slate-600">${fmtDate(x.timestamp)}</td><td class="p-4 font-semibold text-slate-700">${fmtTime(x.timestamp)}</td><td class="p-4 font-medium">${escapeHtml(x.type)}</td><td class="p-4">${statusBadge(x.status)}</td></tr>`); });
 }
+// Kecilkan huruf sampai teks muat dalam satu baris; jika tetap tidak muat, boleh dua baris pada ukuran minimum
+function fitText(el, maxPx, minPx) {
+    el.style.whiteSpace = "nowrap";
+    let size = maxPx;
+    el.style.fontSize = size + "px";
+    while (el.scrollWidth > el.clientWidth + 0.5 && size > minPx) { size -= 0.5; el.style.fontSize = size + "px"; }
+    if (el.scrollWidth > el.clientWidth + 0.5) el.style.whiteSpace = "normal";
+}
+
 function renderUserCard() {
     if (!userData) return;
     const m = userData.member;
     $("card-id-label").innerText = m.role === "Siswa" ? "NISN" : "ID";
     $("card-txt-name").innerText = m.name;
     $("card-txt-detail").innerText = m.detail;
+    fitText($("card-txt-name"), 17, 10);
+    fitText($("card-txt-detail"), 12, 9);
     $("card-txt-code").innerText = m.barcode;
     const cp = $("card-photo");
     if (m.photo) { cp.src = m.photo; cp.classList.remove("hidden"); $("card-photo-ph").style.display = "none"; } else { cp.removeAttribute("src"); cp.classList.add("hidden"); $("card-photo-ph").style.display = ""; }
