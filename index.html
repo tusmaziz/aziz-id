@@ -24,7 +24,7 @@
         @media print {
             body * { visibility: hidden; }
             #print-area, #print-area * { visibility: visible; }
-            #print-area { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(1.2); width: 320px; }
+            #print-area { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(1.3); width: 270px; }
         }
         .mirror { transform: scaleX(-1); }
         @keyframes laser { 0%, 100% { top: 5%; opacity: 0.8; } 50% { top: 95%; opacity: 0.3; } }
@@ -345,7 +345,7 @@
 
                             <div id="feedback-member-info" class="w-full mt-5 bg-white/10 p-4 rounded-xl border border-white/10 hidden text-left">
                                 <table class="w-full text-left text-sm divide-y divide-white/10">
-                                    <tr><td class="py-1.5 text-emerald-200/70">ID</td><td id="info-id" class="py-1.5 font-mono font-semibold text-right text-white">-</td></tr>
+                                    <tr><td class="py-1.5 text-emerald-200/70">NISN/ID</td><td id="info-id" class="py-1.5 font-mono font-semibold text-right text-white">-</td></tr>
                                     <tr><td class="py-1.5 text-emerald-200/70">Nama</td><td id="info-name" class="py-1.5 font-semibold text-right text-white">-</td></tr>
                                     <tr><td class="py-1.5 text-emerald-200/70">Peran</td><td id="info-role" class="py-1.5 font-semibold text-right text-white">-</td></tr>
                                     <tr><td class="py-1.5 text-emerald-200/70">Detail</td><td id="info-detail" class="py-1.5 font-semibold text-right text-white">-</td></tr>
@@ -489,29 +489,33 @@
                 </div>
 
                 <div class="flex justify-center my-4">
-                    <div id="print-area" class="w-[320px] bg-gradient-to-br from-emerald-800 to-teal-950 text-white rounded-2xl p-5 shadow-lg relative overflow-hidden border border-emerald-700 flex flex-col justify-between aspect-[85/54]">
-                        <div class="absolute -right-12 -top-12 w-28 h-28 bg-emerald-700/20 rounded-full"></div>
-                        <div class="absolute -left-12 -bottom-12 w-28 h-28 bg-amber-400/10 rounded-full"></div>
-                        <div class="flex items-start justify-between gap-2 border-b border-white/20 pb-2.5 z-10">
-                            <div class="flex items-center gap-2">
-                                <div class="bg-white p-1 rounded-lg"><img class="school-logo-img w-4 h-4 object-contain" alt="Logo"></div>
-                                <div>
-                                    <h4 class="text-[9px] font-black tracking-wide uppercase leading-none">SMA AL AZIZ</h4>
-                                    <span class="text-[7px] text-emerald-300 leading-none font-semibold">BANGIL, PASURUAN</span>
-                                </div>
-                            </div>
-                            <span id="card-badge-role" class="bg-amber-400 text-slate-900 text-[8px] font-extrabold px-2 py-0.5 rounded-full uppercase">Siswa</span>
+                    <div id="print-area" class="w-[260px] h-[430px] bg-white rounded-2xl shadow-xl relative overflow-hidden border border-slate-200 flex flex-col items-center" style="-webkit-print-color-adjust:exact;print-color-adjust:exact;background:linear-gradient(160deg,#ffffff 0%,#f1f5f4 55%,#e8eeec 100%);">
+                        <svg class="absolute top-0 left-0 w-full" viewBox="0 0 260 60" preserveAspectRatio="none" style="height:60px" aria-hidden="true">
+                            <path d="M0 0H85L0 46Z" fill="#065f46"/>
+                            <path d="M85 0H150L0 54V46Z" fill="#4ade80"/>
+                            <path d="M205 0H260V26Z" fill="#064e3b"/>
+                        </svg>
+                        <svg class="absolute bottom-0 left-0 w-full" viewBox="0 0 260 60" preserveAspectRatio="none" style="height:60px;transform:rotate(180deg)" aria-hidden="true">
+                            <path d="M0 0H85L0 46Z" fill="#065f46"/>
+                            <path d="M85 0H150L0 54V46Z" fill="#4ade80"/>
+                            <path d="M205 0H260V26Z" fill="#064e3b"/>
+                        </svg>
+                        <div class="relative z-10 flex flex-col items-center mt-4">
+                            <img class="school-logo-img w-11 h-11 object-contain" alt="Logo">
+                            <h4 class="mt-0.5 text-[12px] font-black tracking-wide uppercase text-emerald-900 leading-tight">SMA Al Aziz Bangil</h4>
                         </div>
-                        <div class="my-3 z-10 flex items-center gap-3">
-                            <img id="card-photo" class="w-12 h-12 rounded-lg object-cover border-2 border-white/60 shrink-0 hidden" alt="Foto">
-                            <div class="min-w-0">
-                                <h5 id="card-txt-name" class="font-bold text-sm tracking-tight truncate">Nama Anggota</h5>
-                                <p id="card-txt-detail" class="text-[10px] text-emerald-200 mt-0.5 truncate">Detail Kelas/Jabatan</p>
-                            </div>
+                        <div class="relative z-10 mt-3 w-[132px] h-[132px] rounded-full border-[5px] border-emerald-800 bg-emerald-50 overflow-hidden flex items-center justify-center shadow-md">
+                            <img id="card-photo" class="w-full h-full object-cover hidden" alt="Foto">
+                            <i id="card-photo-ph" class="fa-solid fa-user text-6xl text-emerald-200"></i>
                         </div>
-                        <div class="bg-white p-2 rounded-xl flex flex-col items-center justify-center shadow-md z-10">
+                        <div class="relative z-10 text-center px-5 mt-3 w-full">
+                            <h5 id="card-txt-name" class="font-black text-[17px] leading-tight uppercase text-emerald-900 break-words">Nama Anggota</h5>
+                            <div class="h-px bg-emerald-800 w-32 mx-auto my-1.5"></div>
+                            <p id="card-txt-detail" class="text-[12px] font-semibold text-slate-600 uppercase tracking-wide break-words">Kelas</p>
+                            <p class="mt-2 text-[11px] font-bold text-slate-700"><span id="card-id-label">NISN</span> <span id="card-txt-code" class="font-mono tracking-wider">0000000000</span></p>
+                        </div>
+                        <div class="relative z-10 mt-1.5 px-6 flex justify-center">
                             <svg id="card-barcode-canvas" class="max-w-full h-10"></svg>
-                            <span id="card-txt-code" class="text-[8px] text-slate-500 font-mono mt-1 tracking-widest font-semibold">CODE</span>
                         </div>
                     </div>
                 </div>
@@ -572,7 +576,7 @@
                 </h4>
                 <form id="add-siswa-form" onsubmit="handleFormAdd(event, 'Siswa')" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="space-y-1">
-                        <label class="block text-xs font-bold text-slate-400 uppercase">ID Unik Siswa</label>
+                        <label class="block text-xs font-bold text-slate-400 uppercase">NISN <span class="normal-case font-normal text-slate-400">(angka 0 di depan didukung)</span></label>
                         <input type="text" id="siswa-form-id" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Contoh: M006">
                     </div>
                     <div class="space-y-1">
@@ -629,7 +633,7 @@
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-slate-50/70 border-b border-slate-100">
-                                <th class="p-4 text-xs font-bold text-slate-400 uppercase tracking-wider">ID</th>
+                                <th class="p-4 text-xs font-bold text-slate-400 uppercase tracking-wider">NISN</th>
                                 <th class="p-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Nama</th>
                                 <th class="p-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Kelas</th>
                                 <th class="p-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Wajah</th>
@@ -1031,8 +1035,8 @@
             <div class="space-y-4">
                 <div id="login-user-fields" class="space-y-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1">ID Anggota Anda</label>
-                        <input type="text" id="login-input-id" autocomplete="off" class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder:text-slate-300" placeholder="Contoh: M003">
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1">NISN / ID Anda</label>
+                        <input type="text" id="login-input-id" autocomplete="off" class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder:text-slate-300" placeholder="Contoh: 0012345678">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-400 uppercase mb-1">PIN Portal</label>
@@ -1521,7 +1525,7 @@ function showPinModal(title, rows, note) {
     $("pin-modal-csv").classList.toggle("hidden", rows.length < 2);
     $("pin-modal-csv").onclick = () => {
         let csv = "ID,Nama,Peran,Kelas/Mapel,PIN\n";
-        rows.forEach(r => { csv += [r.id, r.name, r.role || "", r.detail || "", r.pin].map(csvCell).join(",") + "\n"; });
+        rows.forEach(r => { csv += [csvIdCell(r.id), csvCell(r.name), csvCell(r.role || ""), csvCell(r.detail || ""), csvCell(r.pin)].join(",") + "\n"; });
         saveBlob(csv, `PIN_Portal_${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8");
     };
     $("pin-modal").classList.remove("hidden");
@@ -1529,6 +1533,11 @@ function showPinModal(title, rows, note) {
 function closePinModal() { $("pin-modal").classList.add("hidden"); $("pin-modal-body").innerHTML = ""; }
 
 // Sel CSV aman: kutip + cegah formula di Excel/Sheets
+// Kolom NISN/ID: Excel membuang angka 0 di depan, jadi ditulis sebagai ="0012..." agar tetap utuh
+function csvIdCell(v) {
+    const s = String(v === null || v === undefined ? "" : v);
+    return /^[0-9]+$/.test(s) ? '="' + s + '"' : csvCell(s);
+}
 function csvCell(v) {
     let s = String(v === null || v === undefined ? "" : v);
     if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
@@ -1666,7 +1675,7 @@ function downloadCSV() {
     const logs = getTodayAttendance();
     if (!logs.length) { showToast("Tidak Ada Data", "Belum ada log hari ini.", "warning"); return; }
     let csv = "Waktu,ID,Nama,Peran,Tipe,Status,Metode\n";
-    logs.forEach(l => { csv += [fmtTime(l.timestamp, true), l.barcode, l.name, l.role, l.type, l.status, l.method].map(csvCell).join(",") + "\n"; });
+    logs.forEach(l => { csv += [csvCell(fmtTime(l.timestamp, true)), csvIdCell(l.barcode), csvCell(l.name), csvCell(l.role), csvCell(l.type), csvCell(l.status), csvCell(l.method)].join(",") + "\n"; });
     saveBlob(csv, `Log_Presensi_${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8");
     showToast("File Terunduh", "Log presensi hari ini berhasil diekspor.", "success");
 }
@@ -1686,9 +1695,9 @@ function computeNextAutoId() {
 }
 function updateAutoIdHints() {
     const id = computeNextAutoId();
-    $("siswa-id-auto-hint").innerText = "Auto ID: " + id;
+    $("siswa-id-auto-hint").innerText = "Awalan 0 dipertahankan";
     $("guru-id-auto-hint").innerText = "Auto ID: " + id;
-    if (!$("siswa-form-id").value) $("siswa-form-id").placeholder = "Contoh: " + id;
+    if (!$("siswa-form-id").value) $("siswa-form-id").placeholder = "Contoh: 0012345678";
     if (!$("guru-form-id").value) $("guru-form-id").placeholder = "Contoh: " + id;
 }
 
@@ -2179,13 +2188,13 @@ function renderUserHomeStats() {
 function renderUserCard() {
     if (!userData) return;
     const m = userData.member;
-    $("card-badge-role").innerText = m.role;
+    $("card-id-label").innerText = m.role === "Siswa" ? "NISN" : "ID";
     $("card-txt-name").innerText = m.name;
     $("card-txt-detail").innerText = m.detail;
     $("card-txt-code").innerText = m.barcode;
     const cp = $("card-photo");
-    if (m.photo) { cp.src = m.photo; cp.classList.remove("hidden"); } else { cp.removeAttribute("src"); cp.classList.add("hidden"); }
-    try { JsBarcode("#card-barcode-canvas", m.barcode, { format: "CODE128", height: 40, displayValue: false, margin: 0, width: 1.6 }); } catch (e) { /* abaikan */ }
+    if (m.photo) { cp.src = m.photo; cp.classList.remove("hidden"); $("card-photo-ph").style.display = "none"; } else { cp.removeAttribute("src"); cp.classList.add("hidden"); $("card-photo-ph").style.display = ""; }
+    try { JsBarcode("#card-barcode-canvas", m.barcode, { format: "CODE128", height: 36, displayValue: false, margin: 0, width: 1.5 }); } catch (e) { /* abaikan */ }
     const fb = $("user-face-badge");
     fb.innerHTML = m.hasFace ? `<i class="fa-solid fa-circle-check mr-1"></i>Wajah Anda sudah terdaftar` : `<i class="fa-solid fa-circle-exclamation mr-1"></i>Wajah belum terdaftar - temui admin sekolah`;
     fb.className = "mt-3 inline-block text-[11px] font-bold px-3 py-1 rounded-full " + (m.hasFace ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700");
